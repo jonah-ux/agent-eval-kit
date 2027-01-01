@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 from . import honesty
+from .demo import format_demo_report, run_demo
 from .runner import MAX_TRIALS, evaluate_fixture, evaluate_matrix, evaluate_receipt
 
 
@@ -20,6 +21,10 @@ def _parser():
         help="compare multiple commands across repeated fixture trials",
     )
     matrix.add_argument("plan", help="path to an agent-eval/matrix/v1 plan")
+    demo = commands.add_parser(
+        "demo", help="calibrate the evaluator with synthetic passing, failing and timed-out candidates"
+    )
+    demo.add_argument("--format", choices=("text", "json"), default="text")
     receipt = commands.add_parser(
         "receipt",
         help="evaluate a saved agent-sandbox receipt without rerunning its command",
@@ -156,6 +161,14 @@ def main(argv=None):
             output = evaluate_fixture(fixture, args.cmd)
             print(json.dumps(output, indent=2, sort_keys=True))
             return 0 if output["ok"] else 1
+
+        if args.action == "demo":
+            report = run_demo()
+            if args.format == "json":
+                _print_json(report)
+            else:
+                print(format_demo_report(report), end="")
+            return 0 if report["ok"] else 1
 
         if args.action == "receipt":
             receipt = _load_json(args.path, "receipt")

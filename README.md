@@ -23,7 +23,7 @@ cd agent-eval-kit
 python3 -m venv .venv
 . .venv/bin/activate
 python3 -m pip install .
-python3 demos/demo.py
+agent-eval demo
 ```
 
 To install a published release instead of a checkout, download the wheel and `SHA256SUMS` from
@@ -38,7 +38,7 @@ python3 -m pip install "agent_eval_kit-$v-py3-none-any.whl"
 agent-eval honesty selftest
 ```
 
-The demo runs one fixture and prints an `agent-eval/v1` scorecard. For a real fixture:
+The demo runs synthetic candidates through the real matrix evaluator and prints a calibration summary. For a single fixture:
 
 ```json
 {"task":"hello","expect_stdout":["hello"],"timeout":10}
@@ -57,7 +57,7 @@ input refusal from a failed candidate scorecard.
 
 ## See it work
 
-The bundled demo produces a scorecard that a CI job or another agent can consume directly:
+A single run produces a scorecard that a CI job or another agent can consume directly:
 
 ```json
 {"schema":"agent-eval/v1","ok":true,"exit_code":0,"expected_exit":0,"stdout":"hello","stderr":"","duration_ms":21,"timed_out":false}
@@ -66,6 +66,26 @@ The bundled demo produces a scorecard that a CI job or another agent can consume
 Open the [candidate trial scorecard walkthrough](docs/walkthrough.html) for a visual tour of
 fixtures, repeated trials, stability, and ranking. The browser board is an illustrative snapshot;
 the commands below are the real CLI path and are never invoked by the page.
+
+## Calibrate the evaluator
+
+Run the built-in, model-free example after installation.
+
+```bash
+agent-eval demo
+agent-eval demo --format json
+```
+
+The example runs a passing candidate, a candidate that exits with an error, and a
+candidate that exceeds its timeout. Each runs twice against the same synthetic
+fixture. The text summary separates failures from timeouts. JSON includes all
+six scorecards, the ranking, and the calibration checks in an
+`agent-eval/demo/v1` report.
+
+The demo exits `0` when the evaluator observes the expected outcomes and `1`
+when calibration fails. The nested matrix intentionally has `ok: false`
+because two candidates fail. No model account or network access is required.
+Commands still run on the host, so the demo does not provide a sandbox.
 
 ## Compare candidates with repeated trials
 
